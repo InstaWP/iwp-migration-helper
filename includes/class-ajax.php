@@ -26,6 +26,10 @@ class IWP_HOSTING_Ajax {
 
 	function reset_side_data() {
 
+		if ( ! iwp_mig_helper_current_user_can() ) {
+			return $this->send_response( array( 'message' => esc_html__( 'You are not allowed to perform this action.', 'iwp-migration-helper' ) ), true );
+		}
+
 		$reset_nonce = isset( $_POST['reset_nonce'] ) ? sanitize_text_field( $_POST['reset_nonce'] ) : '';
 
 		if ( ! wp_verify_nonce( $reset_nonce, 'iwp_reset_plugin' ) ) {
@@ -45,10 +49,15 @@ class IWP_HOSTING_Ajax {
 		return $this->send_response( array( 'message' => esc_html__( 'Deleted demo site data successfully.' ) ) );
 	}
 
-	// Check nonce
+	// Check capability and nonce. Skipped outside AJAX: the activation hook and the
+	// WP-CLI command call the step methods directly, with no (or no capable) user.
 	function check_nonce() {
 		if ( ! $this->is_ajax ) {
 			return true;
+		}
+
+		if ( ! iwp_mig_helper_current_user_can() ) {
+			return $this->send_response( array( 'message' => esc_html__( 'You are not allowed to perform this action.', 'iwp-migration-helper' ) ), true );
 		}
 
 		$iwp_nonce = isset( $_POST['iwp_nonce'] ) ? sanitize_text_field( $_POST['iwp_nonce'] ) : '';

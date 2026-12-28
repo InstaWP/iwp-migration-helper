@@ -64,6 +64,10 @@ define( 'IWP_AM_SETTINGS', '{"text_heading":"We have detected a website <span>{d
 
 ## Changelog
 
+#### 1.1.10 - 28 December 2026
+- SECURITY - All migration AJAX actions now require the `manage_options` capability, and the connect action now verifies a nonce.
+- SECURITY - The migration notice, scripts and nonce are only loaded for administrators.
+
 #### 1.1.9 - 21 September 2026
 - ADD - Support for the V4 migration engine (AI agent) with automatic v3/v4 detection.
 - ADD - Push migration via the V4 engine using the InstaMigrate plugin.

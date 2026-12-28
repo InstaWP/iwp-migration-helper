@@ -90,6 +90,20 @@ if ( ! function_exists( 'iwp_cant_auto_bg_migration' ) ) {
 
 }
 
+if ( ! function_exists( 'iwp_mig_helper_current_user_can' ) ) {
+	/**
+	 * Whether the current user may see and drive the migration UI / AJAX actions.
+	 *
+	 * Every action installs plugins, generates API keys or starts a migration that
+	 * overwrites this site, so it is restricted to site administrators.
+	 *
+	 * @return bool
+	 */
+	function iwp_mig_helper_current_user_can() {
+		return current_user_can( 'manage_options' );
+	}
+}
+
 if ( ! function_exists( 'iwp_mig_helper_auto_bg_migration' ) ) {
 	/**
 	 * Get error log

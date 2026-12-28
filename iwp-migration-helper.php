@@ -3,7 +3,7 @@
  * Plugin Name: InstaWP Migration Helper
  * Plugin URI: https://instawp.com/hosting-migration/
  * Description: Migration helper plugin for hosting providers.
- * Version: 1.1.9
+ * Version: 1.1.10
  * Text Domain: iwp-migration-helper
  * Author: InstaWP Team
  * Author URI: https://instawp.com/
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 defined( 'IWP_HOSTING_MIG_PLUGIN_DIR' ) || define( 'IWP_HOSTING_MIG_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 defined( 'IWP_HOSTING_MIG_PLUGIN_URL' ) || define( 'IWP_HOSTING_MIG_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 defined( 'IWP_HOSTING_MIG_PLUGIN_FILE' ) || define( 'IWP_HOSTING_MIG_PLUGIN_FILE', plugin_basename( __FILE__ ) );
-defined( 'IWP_HOSTING_MIG_PLUGIN_VERSION' ) || define( 'IWP_HOSTING_MIG_PLUGIN_VERSION', '1.1.9' );
+defined( 'IWP_HOSTING_MIG_PLUGIN_VERSION' ) || define( 'IWP_HOSTING_MIG_PLUGIN_VERSION', '1.1.10' );
 
 
 if ( ! class_exists( 'IWP_HOSTING_MIG_Main' ) ) {
@@ -147,6 +147,25 @@ if ( ! class_exists( 'IWP_HOSTING_MIG_Main' ) ) {
 
 		function instawp_connect_website() {
 
+			if ( ! iwp_mig_helper_current_user_can() ) {
+				wp_send_json_error(
+					array(
+						'message'  => __( 'You are not allowed to perform this action.', 'iwp-migration-helper' ),
+						'response' => false,
+					)
+				);
+			}
+
+			$iwp_nonce = isset( $_POST['iwp_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['iwp_nonce'] ) ) : '';
+			if ( empty( $iwp_nonce ) || ! wp_verify_nonce( $iwp_nonce, 'iwp_mig_nonce' ) ) {
+				wp_send_json_error(
+					array(
+						'message'  => __( 'Nonce verification failed!', 'iwp-migration-helper' ),
+						'response' => false,
+					)
+				);
+			}
+
 			if ( ! function_exists( 'get_plugins' ) || ! function_exists( 'get_mu_plugins' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/plugin.php';
 			}
@@ -244,6 +263,10 @@ if ( ! class_exists( 'IWP_HOSTING_MIG_Main' ) ) {
 
 		function display_migration_notice() {
 
+			if ( ! iwp_mig_helper_current_user_can() ) {
+				return;
+			}
+
 			// auto-migration.php
 			if ( defined( 'INSTAWP_AUTO_MIGRATION' ) && INSTAWP_AUTO_MIGRATION ) {
 				require_once IWP_HOSTING_MIG_PLUGIN_DIR . 'templates/auto-migration.php';
@@ -291,6 +314,11 @@ if ( ! class_exists( 'IWP_HOSTING_MIG_Main' ) ) {
 		}
 
 		function admin_scripts() {
+
+			// The script carries the iwp_mig_nonce; only hand it to users who may use it.
+			if ( ! iwp_mig_helper_current_user_can() ) {
+				return;
+			}
 
 			$localize_scripts = array(
 				'ajax_url'               => admin_url( 'admin-ajax.php' ),
