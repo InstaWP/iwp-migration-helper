@@ -77,8 +77,9 @@ if ( ! class_exists( 'IWP_HOSTING_MIG_Main' ) ) {
 		public function check_extendify_demo_launch() {
 
 			// is_admin() is also true on admin-ajax.php / admin-post.php for logged-out visitors;
-			// don't let them trigger the demo-site API lookup below.
-			if ( ! is_admin() || wp_doing_ajax() || ! iwp_mig_helper_current_user_can() ) {
+			// don't let them trigger the demo-site API lookup below. manage_options (not the
+			// migration capability) because Extendify redirects sub-site administrators too.
+			if ( ! is_admin() || wp_doing_ajax() || ! current_user_can( 'manage_options' ) ) {
 				return;
 			}
 
