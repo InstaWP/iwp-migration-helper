@@ -95,12 +95,15 @@ if ( ! function_exists( 'iwp_mig_helper_current_user_can' ) ) {
 	 * Whether the current user may see and drive the migration UI / AJAX actions.
 	 *
 	 * Every action installs plugins, generates API keys or starts a migration that
-	 * overwrites this site, so it is restricted to site administrators.
+	 * overwrites this site, so it is restricted to site administrators. On multisite a
+	 * sub-site admin has manage_options but may not install plugins, so require the
+	 * network capability there. install_plugins is not used on single sites because
+	 * DISALLOW_FILE_MODS removes it from everyone, even where the plugins are pre-installed.
 	 *
 	 * @return bool
 	 */
 	function iwp_mig_helper_current_user_can() {
-		return current_user_can( 'manage_options' );
+		return is_multisite() ? current_user_can( 'manage_network_plugins' ) : current_user_can( 'manage_options' );
 	}
 }
 

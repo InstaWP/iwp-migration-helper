@@ -76,7 +76,9 @@ if ( ! class_exists( 'IWP_HOSTING_MIG_Main' ) ) {
 		 */
 		public function check_extendify_demo_launch() {
 
-			if ( ! is_admin() ) {
+			// is_admin() is also true on admin-ajax.php / admin-post.php for logged-out visitors;
+			// don't let them trigger the demo-site API lookup below.
+			if ( ! is_admin() || wp_doing_ajax() || ! iwp_mig_helper_current_user_can() ) {
 				return;
 			}
 
@@ -109,6 +111,10 @@ if ( ! class_exists( 'IWP_HOSTING_MIG_Main' ) ) {
 		 * are not defined, alerting the admin user via a notice.
 		 */
 		public function notice_missing_required_settings() {
+			if ( ! iwp_mig_helper_current_user_can() ) {
+				return;
+			}
+
 			printf(
 				'<div class="%1$s"><p>%2$s <strong>%3$s</strong> %4$s</p></div>',
 				'notice notice-warning is-dismissible',
