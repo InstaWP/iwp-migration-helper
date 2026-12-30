@@ -13,6 +13,7 @@
 
         let postData = {
             'action': 'instawp_connect_website',
+            'iwp_nonce': plugin_object.iwp_nonce,
         };
 
         if (el_connect_btn.hasClass('e2e-mig-wo-connects')) {
